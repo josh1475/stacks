@@ -1,7 +1,10 @@
 # ========================================
 # Stage 1: Builder
 # ========================================
-FROM python:3.14.3-alpine3.23 AS builder
+# (the newest Python 3.14 on the newest Alpine, not one fixed release: a rebuild with --pull then picks up the
+# fixed Python and system packages. Fixed at 3.14.3 on Alpine 3.23.3, every rebuild gave back the same ten-month-old
+# base, with its critical issues: 2026-12-10)
+FROM python:3.14-alpine AS builder
 
 WORKDIR /opt/stacks
 
@@ -35,7 +38,10 @@ RUN rm -rf deps src web/scss requirements.txt
 # ========================================
 # Stage 2: Runtime
 # ========================================
-FROM python:3.14.3-alpine3.23
+FROM python:3.14-alpine
+
+# System packages fixed since the base image was published
+RUN apk upgrade --no-cache
 
 ARG VERSION=unknown
 ARG FINGERPRINT=unknown
